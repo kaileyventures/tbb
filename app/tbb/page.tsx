@@ -16,6 +16,7 @@ import {
 } from '@/components/admin/adminUtils';
 import { AdminAuth } from '@/components/admin/AdminAuth';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { applyPartPayment, toISODate } from '@/utils/paymentNotifications';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { QuickEntryBar } from '@/components/admin/QuickEntryBar';
 import { AdminFilters } from '@/components/admin/AdminFilters';
@@ -506,6 +507,36 @@ export default function AdminPage() {
     } finally {
       setIsSavingQuickEntry(false);
     }
+  };
+
+
+  // Payment due notifications: one per supplier, 7-day timer from last payment
+  const handleMarkSupplierPaid = async (supplier: string) => {
+    const open = purchases.filter(x => x.supplier === supplier && x.payment_status !== 'Paid');
+    setPurchases(prev => prev.map(x => x.supplier === supplier ? { ...x, payment_status: 'Paid' as const } : x));
+    if (supabase) {
+      for (const entry of open) {
+        await supabase.from('purchases').update({ payment_status: 'Paid' }).eq('id', entry.id);
+      }
+    }
+    triggerToast(`✅ ${supplier} balance clear. Notification khatam.`);
+  };
+
+  const handleSupplierPartPayment = async (supplier: string, amount: number) => {
+    const today = toISODate(new Date());
+    const mine = purchases.filter(x => x.supplier === supplier);
+    const updated = applyPartPayment(mine, amount, today);
+    const changed = updated.filter((u, i) => u !== mine[i]);
+    setPurchases(prev => prev.map(x => updated.find(u => u.id === x.id) || x));
+    if (supabase) {
+      for (const entry of changed) {
+        await supabase.from('purchases').update({
+          total_amount: entry.total_amount, unit_price: entry.unit_price,
+          date: entry.date, payment_status: entry.payment_status,
+        }).eq('id', entry.id);
+      }
+    }
+    triggerToast(`💸 ${supplier} nu ₹${amount.toLocaleString('en-IN')} part payment. Agli notification 7 din baad, same din.`);
   };
 
   // Load custom product register from localStorage
@@ -1235,6 +1266,9 @@ export default function AdminPage() {
           setShowPosModal(true);
         }}
         onLogout={handleLogout}
+        purchases={purchases}
+        onMarkSupplierPaid={handleMarkSupplierPaid}
+        onSupplierPartPayment={handleSupplierPartPayment}
       />
 
       {/* Summary Analytics Metrics */}
