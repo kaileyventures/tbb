@@ -16,7 +16,7 @@ import {
 } from '@/components/admin/adminUtils';
 import { AdminAuth } from '@/components/admin/AdminAuth';
 import { AdminHeader } from '@/components/admin/AdminHeader';
-import { applyPartPayment, toISODate } from '@/utils/paymentNotifications';
+import { PAYMENT_CATEGORY, isPaymentEntry } from '@/utils/paymentNotifications';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { QuickEntryBar } from '@/components/admin/QuickEntryBar';
 import { AdminFilters } from '@/components/admin/AdminFilters';
@@ -510,33 +510,48 @@ export default function AdminPage() {
   };
 
 
-  // Payment due notifications: one per supplier, 7-day timer from last payment
-  const handleMarkSupplierPaid = async (supplier: string) => {
-    const open = purchases.filter(x => x.supplier === supplier && x.payment_status !== 'Paid');
-    setPurchases(prev => prev.map(x => x.supplier === supplier ? { ...x, payment_status: 'Paid' as const } : x));
+  // Payment due notifications: one per supplier, 7-day timer from last payment.
+  // Enter Payment saves a normal ledger entry (category Payment) so it shows
+  // in the table with full details and can be edited or deleted later.
+  const handleEnterSupplierPayment = async (
+    supplier: string, amount: number, date: string, method: string, notes: string
+  ) => {
+    const openTotal = purchases
+      .filter(x => x.supplier === supplier && !isPaymentEntry(x) && x.payment_status !== 'Paid')
+      .reduce((s, x) => s + (Number(x.total_amount) || 0), 0);
+    const alreadyPaid = purchases
+      .filter(x => x.supplier === supplier && isPaymentEntry(x))
+      .reduce((s, x) => s + (Number(x.total_amount) || 0), 0);
+    const balanceAfter = Math.max(0, openTotal - alreadyPaid - amount);
+    const detail = `Balance after payment: ₹${balanceAfter.toLocaleString('en-IN')}`;
+    let entry: PurchaseEntry = {
+      id: Date.now().toString(),
+      date,
+      item_name: `Payment to ${supplier}`,
+      supplier,
+      category: PAYMENT_CATEGORY,
+      quantity: 1,
+      unit_price: amount,
+      total_amount: amount,
+      payment_status: 'Paid',
+      bill_no: '-',
+      payment_method: method,
+      notes: `Bill: - | Method: ${method} | ${detail}${notes ? ` | ${notes}` : ''}`,
+    };
     if (supabase) {
-      for (const entry of open) {
-        await supabase.from('purchases').update({ payment_status: 'Paid' }).eq('id', entry.id);
+      const { id, ...insertPayload } = entry;
+      const { data, error } = await supabase.from('purchases').insert([insertPayload]).select();
+      if (error) {
+        console.error('Supabase Payment Entry Error:', error);
+        triggerToast(`⚠️ Saved locally, but Supabase error: ${error.message}`);
+      } else if (data && data.length > 0) {
+        entry = { ...entry, ...data[0] };
       }
     }
-    triggerToast(`✅ ${supplier} balance clear. Notification khatam.`);
-  };
-
-  const handleSupplierPartPayment = async (supplier: string, amount: number) => {
-    const today = toISODate(new Date());
-    const mine = purchases.filter(x => x.supplier === supplier);
-    const updated = applyPartPayment(mine, amount, today);
-    const changed = updated.filter((u, i) => u !== mine[i]);
-    setPurchases(prev => prev.map(x => updated.find(u => u.id === x.id) || x));
-    if (supabase) {
-      for (const entry of changed) {
-        await supabase.from('purchases').update({
-          total_amount: entry.total_amount, unit_price: entry.unit_price,
-          date: entry.date, payment_status: entry.payment_status,
-        }).eq('id', entry.id);
-      }
-    }
-    triggerToast(`💸 ${supplier} nu ₹${amount.toLocaleString('en-IN')} part payment. Agli notification 7 din baad, same din.`);
+    setPurchases(prev => [entry, ...prev]);
+    triggerToast(balanceAfter > 0
+      ? `💸 ${supplier} nu ₹${amount.toLocaleString('en-IN')} payment entry save ho gayi. Balance ₹${balanceAfter.toLocaleString('en-IN')}, agli notification 7 din baad.`
+      : `✅ ${supplier} nu ₹${amount.toLocaleString('en-IN')} payment entry save ho gayi. Balance clear.`);
   };
 
   // Load custom product register from localStorage
@@ -1111,7 +1126,7 @@ export default function AdminPage() {
   }, [ledgerFilter, searchTerm, filterStartDate, filterEndDate, selectedCategory, selectedSupplier, selectedPaymentMethod, selectedPaymentStatus, minAmount, maxAmount, pageSize]);
 
   const totalSalesAmount = filteredSales.reduce((acc: number, curr: SaleEntry) => acc + curr.total_amount, 0);
-  const totalPurchaseAmount = filteredPurchases.reduce((acc: number, curr: PurchaseEntry) => acc + curr.total_amount, 0);
+  const totalPurchaseAmount = filteredPurchases.filter(p => !isPaymentEntry(p)).reduce((acc: number, curr: PurchaseEntry) => acc + curr.total_amount, 0);
   const netProfit = totalSalesAmount - totalPurchaseAmount;
 
   const salesByPaymentMethod = useMemo(() => {
@@ -1127,7 +1142,7 @@ export default function AdminPage() {
 
   const purchasesByPaymentMethod = useMemo(() => {
     const map: Record<string, { count: number; total: number }> = {};
-    filteredPurchases.forEach(p => {
+    filteredPurchases.filter(p => !isPaymentEntry(p)).forEach(p => {
       const parsed = parsePurchaseNotes(p.notes);
       const method = normalizePaymentMethod(p.payment_method || parsed.payment_method);
       if (!map[method]) map[method] = { count: 0, total: 0 };
@@ -1150,7 +1165,7 @@ export default function AdminPage() {
 
   const purchasesByCategory = useMemo(() => {
     const map: Record<string, { count: number; total: number }> = {};
-    filteredPurchases.forEach(p => {
+    filteredPurchases.filter(p => !isPaymentEntry(p)).forEach(p => {
       const cat = p.category || 'Raw Materials';
       if (!map[cat]) map[cat] = { count: 0, total: 0 };
       map[cat].count += 1;
@@ -1267,8 +1282,7 @@ export default function AdminPage() {
         }}
         onLogout={handleLogout}
         purchases={purchases}
-        onMarkSupplierPaid={handleMarkSupplierPaid}
-        onSupplierPartPayment={handleSupplierPartPayment}
+        onEnterSupplierPayment={handleEnterSupplierPayment}
       />
 
       {/* Summary Analytics Metrics */}
