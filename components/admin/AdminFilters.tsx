@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from './ModernSelect';
 
 import React from 'react';
 import { Search, RotateCcw, SlidersHorizontal, ChevronDown, Filter, X } from 'lucide-react';
@@ -125,7 +126,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
 
         {/* Quick Month Select Dropdown */}
         <div style={{ minWidth: '135px' }}>
-          <select
+          <ModernSelect
             value={selectedMonthKey}
             onChange={(e) => handleMonthFilterChange(e.target.value)}
             style={{
@@ -146,7 +147,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
               <option key={m.key} value={m.key}>{m.label}</option>
             ))}
             <option value="custom">Custom Date Range</option>
-          </select>
+          </ModernSelect>
         </div>
 
         {/* From Date */}
@@ -187,7 +188,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
 
         {/* Entries Per Page */}
         <div style={{ minWidth: '95px' }}>
-          <select
+          <ModernSelect
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
             style={{
@@ -209,7 +210,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
             <option value={100}>100 / page</option>
             <option value={250}>250 / page</option>
             <option value={500}>500 / page</option>
-          </select>
+          </ModernSelect>
         </div>
 
         {/* Toggle More Filters Button */}
@@ -292,7 +293,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
           {/* Category Filter */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
             <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Category</span>
-            <select
+            <ModernSelect
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               style={{
@@ -311,14 +312,14 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
               {availableCategories.map(c => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </ModernSelect>
           </div>
 
           {/* Supplier Filter (Purchases only) */}
           {(ledgerFilter === 'all' || ledgerFilter === 'purchases') && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Supplier / Party</span>
-              <select
+              <ModernSelect
                 value={selectedSupplier}
                 onChange={(e) => setSelectedSupplier(e.target.value)}
                 style={{
@@ -337,14 +338,14 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
                 {availableSuppliers.map(s => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </ModernSelect>
             </div>
           )}
 
           {/* Payment Method Filter */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
             <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Payment Mode</span>
-            <select
+            <ModernSelect
               value={selectedPaymentMethod}
               onChange={(e) => setSelectedPaymentMethod(e.target.value)}
               style={{
@@ -363,14 +364,14 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
               {availablePaymentMethods.map(m => (
                 <option key={m} value={m}>{m}</option>
               ))}
-            </select>
+            </ModernSelect>
           </div>
 
           {/* Payment Status Filter (Purchases only) */}
           {(ledgerFilter === 'all' || ledgerFilter === 'purchases') && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Payment Status</span>
-              <select
+              <ModernSelect
                 value={selectedPaymentStatus}
                 onChange={(e) => setSelectedPaymentStatus(e.target.value)}
                 style={{
@@ -389,7 +390,7 @@ export const AdminFilters: React.FC<AdminFiltersProps> = ({
                 {availablePaymentStatuses.map(st => (
                   <option key={st} value={st}>{st}</option>
                 ))}
-              </select>
+              </ModernSelect>
             </div>
           )}
 

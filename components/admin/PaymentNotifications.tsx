@@ -3,6 +3,7 @@ import { Bell, Clock, History, IndianRupee } from 'lucide-react';
 import { readActivityLog, logActivity, type ActivityLogEntry } from '@/utils/activityLog';
 import type { PurchaseEntry } from '@/types/admin';
 import { buildPaymentNotifications, toISODate, addDays } from '@/utils/paymentNotifications';
+import { ModernSelect } from './ModernSelect';
 
 interface Props {
   purchases: PurchaseEntry[];
@@ -129,12 +130,12 @@ export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPaymen
                           borderRadius: '8px', color: '#fff', padding: '7px 8px', fontSize: '12px' }} />
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <select value={payMethod} onChange={e => setPayMethod(e.target.value)}
+                      <ModernSelect value={payMethod} onChange={e => setPayMethod(e.target.value)}
                         style={{ background: '#1f2937', border: '1px solid rgba(255,255,255,0.15)',
                           borderRadius: '8px', color: '#fff', padding: '7px 8px', fontSize: '12px' }}>
                         <option>Cash</option><option>GPay</option><option>Card</option>
                         <option>Bank Transfer</option><option>Current Sale</option><option>Cheque</option>
-                      </select>
+                      </ModernSelect>
                       <input type="text" value={payNotes} onChange={e => setPayNotes(e.target.value)}
                         placeholder="Notes (optional)"
                         style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)',

@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from './ModernSelect';
 
 import React from 'react';
 import { TrendingUp, ShoppingBag, PlusCircle } from 'lucide-react';
@@ -171,7 +172,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Category</label>
-            <select
+            <ModernSelect
               value={saleForm.category}
               onChange={(e) => setSaleForm({ ...saleForm, category: e.target.value })}
               style={{ width: '100%', padding: '6px 10px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#fff', fontSize: '12px', height: '34px', outline: 'none' }}>
@@ -180,7 +181,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
               <option value="Cupcakes">Cupcakes</option>
               <option value="Breads">Breads</option>
               <option value="Custom Cakes">Other</option>
-            </select>
+            </ModernSelect>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -194,7 +195,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
                 onChange={(e) => setSaleForm({ ...saleForm, quantity: e.target.value === '' ? '' : Number(e.target.value) })}
                 style={{ flex: 1, minWidth: '50px', padding: '6px 8px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#fff', fontSize: '12px', height: '34px', outline: 'none' }}
               />
-              <select
+              <ModernSelect
                 value={saleForm.unit}
                 onChange={(e) => setSaleForm({ ...saleForm, unit: e.target.value })}
                 style={{ width: '70px', padding: '6px 4px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#fbbf24', fontSize: '11px', fontWeight: '700', height: '34px', outline: 'none' }}>
@@ -205,7 +206,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
                 <option value="Unit">Unit</option>
                 <option value="Litre">Litre</option>
                 <option value="Box">Box</option>
-              </select>
+              </ModernSelect>
             </div>
           </div>
 
@@ -223,7 +224,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Payment</label>
-            <select
+            <ModernSelect
               value={saleForm.payment_method}
               onChange={(e) => setSaleForm({ ...saleForm, payment_method: e.target.value as any })}
               style={{ width: '100%', padding: '6px 10px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#fff', fontSize: '12px', height: '34px', outline: 'none' }}>
@@ -232,7 +233,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
               <option value="Cash">Cash</option>
               <option value="Bank Transfer">Bank Transfer</option>
               <option value="POS">POS</option>
-            </select>
+            </ModernSelect>
           </div>
 
           <button
@@ -320,7 +321,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label style={{ fontSize: '10px', fontWeight: '700', color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Payment</label>
-            <select
+            <ModernSelect
               value={purchaseForm.payment_method}
               onChange={(e) => setPurchaseForm({ ...purchaseForm, payment_method: e.target.value })}
               style={{ width: '100%', padding: '6px 8px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#818cf8', fontSize: '12px', fontWeight: '600', height: '34px', outline: 'none' }}>
@@ -330,7 +331,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
               <option value="Bank Transfer">Bank Transfer</option>
               <option value="Current Sale">Current Sale</option>
               <option value="Cheque">Cheque</option>
-            </select>
+            </ModernSelect>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -347,14 +348,14 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</label>
-            <select
+            <ModernSelect
               value={purchaseForm.payment_status}
               onChange={(e) => setPurchaseForm({ ...purchaseForm, payment_status: e.target.value as any })}
               style={{ width: '100%', padding: '6px 10px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#fff', fontSize: '12px', height: '34px', outline: 'none' }}>
               <option value="Paid">Paid</option>
               <option value="Pending">Pending</option>
               <option value="Partial">Partial</option>
-            </select>
+            </ModernSelect>
           </div>
 
           <button
