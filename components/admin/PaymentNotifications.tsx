@@ -1,21 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, CheckCircle2, Clock, IndianRupee } from 'lucide-react';
+import { Bell, Clock, IndianRupee } from 'lucide-react';
 import type { PurchaseEntry } from '@/types/admin';
 import { buildPaymentNotifications, toISODate, addDays } from '@/utils/paymentNotifications';
 
 interface Props {
   purchases: PurchaseEntry[];
-  onMarkPaid: (supplier: string) => void;
-  onPartPayment: (supplier: string, amount: number) => void;
+  onEnterPayment: (supplier: string, amount: number, date: string, method: string, notes: string) => void;
 }
 
 const SNOOZE_KEY = 'tbb_payment_snooze';
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
-export const PaymentNotifications: React.FC<Props> = ({ purchases, onMarkPaid, onPartPayment }) => {
+export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPayment }) => {
   const [open, setOpen] = useState(false);
-  const [partFor, setPartFor] = useState<string | null>(null);
-  const [partAmount, setPartAmount] = useState('');
+  const [payFor, setPayFor] = useState<string | null>(null);
+  const [payAmount, setPayAmount] = useState('');
+  const [payDate, setPayDate] = useState(toISODate(new Date()));
+  const [payMethod, setPayMethod] = useState('Cash');
+  const [payNotes, setPayNotes] = useState('');
   const [snoozed, setSnoozed] = useState<Record<string, string>>(() => {
     try { return JSON.parse(localStorage.getItem(SNOOZE_KEY) || '{}'); } catch { return {}; }
   });
@@ -78,34 +80,55 @@ export const PaymentNotifications: React.FC<Props> = ({ purchases, onMarkPaid, o
                   {n.status === 'upcoming' && <span>Due {n.dueDate} · </span>}
                   Last payment {n.lastPaymentDate} · {n.entryCount} open entr{n.entryCount > 1 ? 'ies' : 'y'}
                 </div>
-                {partFor === n.supplier ? (
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-                    <input autoFocus type="number" min="1" value={partAmount}
-                      onChange={e => setPartAmount(e.target.value)} placeholder="Amount paid"
-                      style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)',
-                        borderRadius: '8px', color: '#fff', padding: '7px 10px', fontSize: '13px' }} />
-                    <button type="button" onClick={() => {
-                        const amt = Number(partAmount);
-                        if (amt > 0) { onPartPayment(n.supplier, amt); setPartFor(null); setPartAmount(''); }
-                      }}
-                      style={{ background: '#f59e0b', border: 'none', color: '#1d1033', fontWeight: 800,
-                        borderRadius: '8px', padding: '7px 12px', fontSize: '12px', cursor: 'pointer' }}>Save</button>
-                    <button type="button" onClick={() => setPartFor(null)}
-                      style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: '#94a3b8',
-                        borderRadius: '8px', padding: '7px 10px', fontSize: '12px', cursor: 'pointer' }}>Cancel</button>
+                {payFor === n.supplier ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <input autoFocus type="number" min="1" max={n.balance} value={payAmount}
+                        onChange={e => setPayAmount(e.target.value)} placeholder={`Amount (balance ${inr(n.balance)})`}
+                        style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)',
+                          borderRadius: '8px', color: '#fff', padding: '7px 10px', fontSize: '13px' }} />
+                      <input type="date" value={payDate} onChange={e => setPayDate(e.target.value)}
+                        style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)',
+                          borderRadius: '8px', color: '#fff', padding: '7px 8px', fontSize: '12px' }} />
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <select value={payMethod} onChange={e => setPayMethod(e.target.value)}
+                        style={{ background: '#1f2937', border: '1px solid rgba(255,255,255,0.15)',
+                          borderRadius: '8px', color: '#fff', padding: '7px 8px', fontSize: '12px' }}>
+                        <option>Cash</option><option>GPay</option><option>Card</option>
+                        <option>Bank Transfer</option><option>Current Sale</option><option>Cheque</option>
+                      </select>
+                      <input type="text" value={payNotes} onChange={e => setPayNotes(e.target.value)}
+                        placeholder="Notes (optional)"
+                        style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)',
+                          borderRadius: '8px', color: '#fff', padding: '7px 10px', fontSize: '12px' }} />
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button type="button" onClick={() => {
+                          const amt = Number(payAmount);
+                          if (amt > 0 && amt <= n.balance) {
+                            onEnterPayment(n.supplier, amt, payDate, payMethod, payNotes.trim());
+                            setPayFor(null); setPayAmount(''); setPayNotes('');
+                          }
+                        }}
+                        style={{ flex: 1, background: '#f59e0b', border: 'none', color: '#1d1033', fontWeight: 800,
+                          borderRadius: '8px', padding: '8px 12px', fontSize: '12px', cursor: 'pointer' }}>
+                        Save Payment Entry</button>
+                      <button type="button" onClick={() => setPayFor(null)}
+                        style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: '#94a3b8',
+                          borderRadius: '8px', padding: '8px 10px', fontSize: '12px', cursor: 'pointer' }}>Cancel</button>
+                    </div>
+                    <div style={{ color: '#64748b', fontSize: '11px' }}>
+                      Entry table vich save hovegi, baad vich edit vi kar sakde ho.
+                    </div>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
-                    <button type="button" onClick={() => onMarkPaid(n.supplier)}
-                      style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(34,197,94,0.15)',
-                        border: '1px solid rgba(34,197,94,0.4)', color: '#4ade80', borderRadius: '8px',
-                        padding: '6px 10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
-                      <CheckCircle2 size={13} /> Mark Paid</button>
-                    <button type="button" onClick={() => setPartFor(n.supplier)}
+                    <button type="button" onClick={() => { setPayFor(n.supplier); setPayAmount(String(n.balance)); setPayDate(today); }}
                       style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(245,158,11,0.15)',
                         border: '1px solid rgba(245,158,11,0.4)', color: '#fbbf24', borderRadius: '8px',
                         padding: '6px 10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
-                      <IndianRupee size={13} /> Part Payment</button>
+                      <IndianRupee size={13} /> Enter Payment</button>
                     <button type="button" onClick={() => snooze(n.supplier)}
                       style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'transparent',
                         border: '1px solid rgba(255,255,255,0.15)', color: '#94a3b8', borderRadius: '8px',

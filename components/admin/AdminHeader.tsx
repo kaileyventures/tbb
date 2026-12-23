@@ -11,8 +11,7 @@ interface AdminHeaderProps {
   onOpenPosModal: () => void;
   onLogout: () => void;
   purchases: PurchaseEntry[];
-  onMarkSupplierPaid: (supplier: string) => void;
-  onSupplierPartPayment: (supplier: string, amount: number) => void;
+  onEnterSupplierPayment: (supplier: string, amount: number, date: string, method: string, notes: string) => void;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
@@ -23,8 +22,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onOpenPosModal,
   onLogout,
   purchases,
-  onMarkSupplierPaid,
-  onSupplierPartPayment
+  onEnterSupplierPayment
 }) => {
   return (
     <div style={{ maxWidth: '1400px', margin: '0 auto 32px auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
@@ -52,7 +50,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
       {/* Top Actions */}
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <PaymentNotifications purchases={purchases} onMarkPaid={onMarkSupplierPaid} onPartPayment={onSupplierPartPayment} />
+        <PaymentNotifications purchases={purchases} onEnterPayment={onEnterSupplierPayment} />
         {/* Hide / Unhide Analytics Metrics Toggle Button (Default Hidden) */}
         <button
           type="button"
