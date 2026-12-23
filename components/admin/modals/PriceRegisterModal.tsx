@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from '../ModernSelect';
 
 import React from 'react';
 import { Tag, X, Edit2, Trash2, Search } from 'lucide-react';
@@ -142,7 +143,7 @@ export const PriceRegisterModal: React.FC<PriceRegisterModalProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ fontSize: '10px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase' }}>Category</span>
-            <select
+            <ModernSelect
               value={newProductForm.category}
               onChange={(e) => setNewProductForm({ ...newProductForm, category: e.target.value })}
               style={{
@@ -161,7 +162,7 @@ export const PriceRegisterModal: React.FC<PriceRegisterModalProps> = ({
               <option value="Snacks">Snacks</option>
               <option value="Beverages">Beverages</option>
               <option value="Bakery">Bakery (General)</option>
-            </select>
+            </ModernSelect>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

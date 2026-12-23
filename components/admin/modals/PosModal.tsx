@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from '../ModernSelect';
 
 import React, { useEffect, useState } from 'react';
 import { Printer, Tag, X, Search, ShoppingCart, FileSpreadsheet, Plus, Minus, Keyboard } from 'lucide-react';
@@ -355,7 +356,7 @@ export const PosModal: React.FC<PosModalProps> = ({
               </div>
 
               {/* Category Pills */}
-              <select
+              <ModernSelect
                 value={posSelectedCategory}
                 onChange={(e) => setPosSelectedCategory(e.target.value)}
                 style={{
@@ -373,7 +374,7 @@ export const PosModal: React.FC<PosModalProps> = ({
                 {Array.from(new Set(posCatalog.map(p => p.category))).sort().map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
-              </select>
+              </ModernSelect>
             </div>
 
             {/* Prompt instructions with Shortcut Guide */}

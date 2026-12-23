@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from '../ModernSelect';
 
 import React from 'react';
 import CustomDatePicker from '@/components/CustomDatePicker';
@@ -97,7 +98,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginBottom: '6px' }}>Category</label>
-              <select
+              <ModernSelect
                 value={purchaseForm.category}
                 onChange={(e) => setPurchaseForm({ ...purchaseForm, category: e.target.value })}
                 style={{ width: '100%', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}>
@@ -108,7 +109,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                 <option value="Snacks">Snacks</option>
                 <option value="Utilities">Utilities & Other</option>
                 <option value="Payment">Payment (supplier payment entry)</option>
-              </select>
+              </ModernSelect>
             </div>
 
             <div>
@@ -130,7 +131,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginBottom: '6px' }}>Payment Method</label>
-              <select
+              <ModernSelect
                 value={purchaseForm.payment_method}
                 onChange={(e) => setPurchaseForm({ ...purchaseForm, payment_method: e.target.value })}
                 style={{ width: '100%', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}>
@@ -140,19 +141,19 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                 <option value="Bank Transfer">Bank Transfer</option>
                 <option value="Current Sale">Current Sale</option>
                 <option value="Cheque">Cheque</option>
-              </select>
+              </ModernSelect>
             </div>
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginBottom: '6px' }}>Payment Status</label>
-              <select
+              <ModernSelect
                 value={purchaseForm.payment_status}
                 onChange={(e) => setPurchaseForm({ ...purchaseForm, payment_status: e.target.value as any })}
                 style={{ width: '100%', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}>
                 <option value="Paid">Paid</option>
                 <option value="Pending">Pending</option>
                 <option value="Partial">Partial</option>
-              </select>
+              </ModernSelect>
             </div>
           </div>
 

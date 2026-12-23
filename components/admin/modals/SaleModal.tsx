@@ -1,4 +1,5 @@
 'use client';
+import { ModernSelect } from '../ModernSelect';
 
 import React from 'react';
 import CustomDatePicker from '@/components/CustomDatePicker';
@@ -70,7 +71,7 @@ export const SaleModal: React.FC<SaleModalProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginBottom: '6px' }}>Category</label>
-              <select
+              <ModernSelect
                 value={saleForm.category}
                 onChange={(e) => setSaleForm({ ...saleForm, category: e.target.value })}
                 style={{ width: '100%', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}>
@@ -79,12 +80,12 @@ export const SaleModal: React.FC<SaleModalProps> = ({
                 <option value="Cupcakes">Cupcakes</option>
                 <option value="Breads">Breads</option>
                 <option value="Custom Cakes">Other</option>
-              </select>
+              </ModernSelect>
             </div>
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginBottom: '6px' }}>Payment Method</label>
-              <select
+              <ModernSelect
                 value={saleForm.payment_method}
                 onChange={(e) => setSaleForm({ ...saleForm, payment_method: e.target.value as any })}
                 style={{ width: '100%', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}>
@@ -93,7 +94,7 @@ export const SaleModal: React.FC<SaleModalProps> = ({
                 <option value="Cash">Cash</option>
                 <option value="Bank Transfer">Bank Transfer</option>
                 <option value="POS">POS</option>
-              </select>
+              </ModernSelect>
             </div>
           </div>
 
@@ -112,7 +113,7 @@ export const SaleModal: React.FC<SaleModalProps> = ({
                   }}
                   style={{ flex: 1, padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff' }}
                 />
-                <select
+                <ModernSelect
                   value={saleForm.unit}
                   onChange={(e) => setSaleForm({ ...saleForm, unit: e.target.value })}
                   style={{ width: '90px', padding: '10px', background: '#1f2937', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fbbf24', fontWeight: '700' }}>
@@ -123,7 +124,7 @@ export const SaleModal: React.FC<SaleModalProps> = ({
                   <option value="Unit">Unit</option>
                   <option value="Litre">Litre</option>
                   <option value="Box">Box</option>
-                </select>
+                </ModernSelect>
               </div>
             </div>
 
