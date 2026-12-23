@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Bell, Clock, IndianRupee } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Bell, Clock, History, IndianRupee } from 'lucide-react';
+import { readActivityLog, logActivity, type ActivityLogEntry } from '@/utils/activityLog';
 import type { PurchaseEntry } from '@/types/admin';
 import { buildPaymentNotifications, toISODate, addDays } from '@/utils/paymentNotifications';
 
@@ -13,6 +14,14 @@ const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
 export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPayment }) => {
   const [open, setOpen] = useState(false);
+  const [showLog, setShowLog] = useState(false);
+  const [log, setLog] = useState<ActivityLogEntry[]>([]);
+  useEffect(() => {
+    const refresh = () => setLog(readActivityLog());
+    refresh();
+    window.addEventListener('tbb-activity-log', refresh);
+    return () => window.removeEventListener('tbb-activity-log', refresh);
+  }, []);
   const [payFor, setPayFor] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState('');
   const [payDate, setPayDate] = useState(toISODate(new Date()));
@@ -33,6 +42,7 @@ export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPaymen
     const next = { ...snoozed, [supplier.toLowerCase()]: addDays(today, 7) };
     setSnoozed(next);
     try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(next)); } catch {}
+    logActivity('Notification snoozed', `${supplier} · 1 week, next reminder ${addDays(today, 7)}`);
   };
 
   const color = (s: string) => s === 'overdue' ? '#f87171' : s === 'due-today' ? '#fbbf24' : '#94a3b8';
@@ -61,7 +71,34 @@ export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPaymen
           <div style={{ padding: '14px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)',
             fontWeight: '800', fontSize: '14px', color: '#f8fafc' }}>
             Payment Due {dueCount > 0 && <span style={{ color: '#f87171' }}>· {dueCount} due</span>}
+            <button type="button" onClick={() => setShowLog(v => !v)}
+              style={{ float: 'right', display: 'inline-flex', alignItems: 'center', gap: '5px',
+                background: showLog ? 'rgba(245,158,11,0.2)' : 'transparent',
+                border: '1px solid rgba(255,255,255,0.15)', color: '#fbbf24', borderRadius: '8px',
+                padding: '4px 9px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+              <History size={12} /> {showLog ? 'Payments' : 'History Log'}
+            </button>
           </div>
+          {showLog ? (
+            <div style={{ maxHeight: '420px', overflowY: 'auto' }}>
+              {log.length === 0 && (
+                <div style={{ padding: '22px 16px', color: '#94a3b8', fontSize: '13px' }}>
+                  Hale koi log nahi hai. Hun to har payment, edit te delete ethe save hovega.
+                </div>
+              )}
+              {log.map(entry => (
+                <div key={entry.id} style={{ padding: '11px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                    <b style={{ color: '#f8fafc', fontSize: '12px' }}>{entry.action}</b>
+                    <span style={{ color: '#64748b', fontSize: '11px', whiteSpace: 'nowrap' }}>
+                      {new Date(entry.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '12px', marginTop: '3px' }}>{entry.detail}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
           <div style={{ maxHeight: '420px', overflowY: 'auto' }}>
             {notifications.length === 0 && (
               <div style={{ padding: '22px 16px', color: '#94a3b8', fontSize: '13px' }}>
@@ -139,6 +176,7 @@ export const PaymentNotifications: React.FC<Props> = ({ purchases, onEnterPaymen
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
     </div>
