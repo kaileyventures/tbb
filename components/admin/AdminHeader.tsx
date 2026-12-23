@@ -1,5 +1,7 @@
 import React from 'react';
 import { Database, Eye, EyeOff, FileSpreadsheet, Printer, LogOut } from 'lucide-react';
+import { PaymentNotifications } from './PaymentNotifications';
+import type { PurchaseEntry } from '@/types/admin';
 
 interface AdminHeaderProps {
   isSupabaseConnected: boolean;
@@ -8,6 +10,9 @@ interface AdminHeaderProps {
   onOpenExportModal: () => void;
   onOpenPosModal: () => void;
   onLogout: () => void;
+  purchases: PurchaseEntry[];
+  onMarkSupplierPaid: (supplier: string) => void;
+  onSupplierPartPayment: (supplier: string, amount: number) => void;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
@@ -16,7 +21,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   setShowSummaryMetrics,
   onOpenExportModal,
   onOpenPosModal,
-  onLogout
+  onLogout,
+  purchases,
+  onMarkSupplierPaid,
+  onSupplierPartPayment
 }) => {
   return (
     <div style={{ maxWidth: '1400px', margin: '0 auto 32px auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
@@ -43,7 +51,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       </div>
 
       {/* Top Actions */}
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <PaymentNotifications purchases={purchases} onMarkPaid={onMarkSupplierPaid} onPartPayment={onSupplierPartPayment} />
         {/* Hide / Unhide Analytics Metrics Toggle Button (Default Hidden) */}
         <button
           type="button"
