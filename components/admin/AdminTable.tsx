@@ -236,12 +236,21 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                     const billNo = purchase.bill_no || parsed.bill_no;
                     const paymentMethod = normalizePaymentMethod(purchase.payment_method || parsed.payment_method);
                     const desc = parsed.desc;
+                    const isPayment = purchase.category === 'Payment';
 
                     return (
-                      <tr key={item.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', transition: 'background 0.15s' }}>
+                      <tr key={item.id} style={{
+                        borderBottom: '1px solid rgba(255,255,255,0.04)', transition: 'background 0.15s',
+                        background: isPayment ? 'rgba(245, 158, 11, 0.09)' : 'transparent',
+                        boxShadow: isPayment ? 'inset 4px 0 0 #f59e0b' : 'none',
+                      }}>
                         <td style={{ padding: '8px 10px' }}>
-                          <span style={{ padding: '2px 8px', background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', border: '1px solid rgba(99, 102, 241, 0.3)', borderRadius: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
-                            Purchase
+                          <span style={{ padding: '2px 8px',
+                            background: isPayment ? 'rgba(245, 158, 11, 0.2)' : 'rgba(99, 102, 241, 0.15)',
+                            color: isPayment ? '#fbbf24' : '#818cf8',
+                            border: `1px solid ${isPayment ? 'rgba(245, 158, 11, 0.45)' : 'rgba(99, 102, 241, 0.3)'}`,
+                            borderRadius: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                            {isPayment ? '💸 Payment' : 'Purchase'}
                           </span>
                         </td>
                         <td style={{ padding: '8px 10px', fontWeight: '600', color: '#cbd5e1', whiteSpace: 'nowrap', fontSize: '12px' }}>
@@ -262,7 +271,12 @@ export const AdminTable: React.FC<AdminTableProps> = ({
                           {desc && <span style={{ display: 'block', fontSize: '10px', color: '#64748b', marginTop: '1px' }}>{desc}</span>}
                         </td>
                         <td style={{ padding: '8px 10px' }}>
-                          <span style={{ padding: '2px 8px', background: 'rgba(255, 255, 255, 0.05)', color: '#94a3b8', borderRadius: '4px', fontSize: '11px' }}>
+                          <span style={{ padding: '2px 8px',
+                            background: isPayment ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                            color: isPayment ? '#fbbf24' : '#94a3b8',
+                            border: isPayment ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid transparent',
+                            fontWeight: isPayment ? '700' : '400',
+                            borderRadius: '4px', fontSize: '11px' }}>
                             {purchase.category || 'Raw Materials'}
                           </span>
                         </td>
