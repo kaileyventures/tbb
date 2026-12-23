@@ -107,6 +107,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                 <option value="Packaging">Packaging</option>
                 <option value="Snacks">Snacks</option>
                 <option value="Utilities">Utilities & Other</option>
+                <option value="Payment">Payment (supplier payment entry)</option>
               </select>
             </div>
 
