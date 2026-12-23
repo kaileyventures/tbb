@@ -17,6 +17,7 @@ import {
 import { AdminAuth } from '@/components/admin/AdminAuth';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { PAYMENT_CATEGORY, isPaymentEntry } from '@/utils/paymentNotifications';
+import { logActivity } from '@/utils/activityLog';
 import { AdminAnalytics } from '@/components/admin/AdminAnalytics';
 import { QuickEntryBar } from '@/components/admin/QuickEntryBar';
 import { AdminFilters } from '@/components/admin/AdminFilters';
@@ -171,6 +172,7 @@ export default function AdminPage() {
     saveTrashState(updatedTrash);
 
     setDeleteTarget(null);
+    logActivity('Entry deleted (Trash)', `${deleteTarget.type}: "${itemTitle}" ₹${Number(deletedItem.total_amount).toLocaleString('en-IN')} · date ${deletedItem.date}`);
     triggerToast(`🗑️ "${itemTitle}" moved to Trash. It will be permanently cleared after 20 days.`);
   };
 
@@ -193,6 +195,7 @@ export default function AdminPage() {
 
     const updatedTrash = trash.filter(t => t.id !== trashEntry.id);
     saveTrashState(updatedTrash);
+    logActivity('Entry restored', `${trashEntry.original_type}: "${item.item_name}" ₹${Number(item.total_amount).toLocaleString('en-IN')}`);
     triggerToast(`✨ Successfully restored "${item.item_name}" back to the active ledger!`);
   };
 
@@ -203,6 +206,7 @@ export default function AdminPage() {
     saveTrashState(updatedTrash);
     const itemName = permanentDeleteTarget.item.item_name;
     setPermanentDeleteTarget(null);
+    logActivity('Entry permanently deleted', `"${itemName}" ₹${Number(permanentDeleteTarget.item.total_amount).toLocaleString('en-IN')}`);
     triggerToast(`🔥 Permanently erased "${itemName}" from Trash.`);
   };
 
@@ -466,6 +470,7 @@ export default function AdminPage() {
           }
         }
         setPurchases(prev => prev.map(p => p.id === editingPurchase.id ? updatedEntry : p));
+        logActivity('Entry edited', `"${purchaseForm.item_name}" · Party: ${purchaseForm.supplier} · ₹${Number(editingPurchase.total_amount).toLocaleString('en-IN')} → ₹${amt.toLocaleString('en-IN')} · Status: ${purchaseForm.payment_status} · Date: ${purchaseForm.date}`);
         triggerToast(`✏️ Purchase entry "${purchaseForm.item_name}" updated successfully.`);
       } else {
         // CREATE
@@ -487,6 +492,7 @@ export default function AdminPage() {
           }
         }
         setPurchases(prev => [newEntry, ...prev]);
+        logActivity('Entry added', `"${purchaseForm.item_name}" · Party: ${purchaseForm.supplier} · ₹${amt.toLocaleString('en-IN')} · Status: ${purchaseForm.payment_status} · Date: ${purchaseForm.date}`);
         triggerToast(`✅ Purchase entry "${purchaseForm.item_name}" added successfully.`);
       }
 
@@ -549,6 +555,7 @@ export default function AdminPage() {
       }
     }
     setPurchases(prev => [entry, ...prev]);
+    logActivity('Payment entered', `${supplier} nu ₹${amount.toLocaleString('en-IN')} (${method}, ${date}) · Balance after: ₹${balanceAfter.toLocaleString('en-IN')}${notes ? ` · ${notes}` : ''}`);
     triggerToast(balanceAfter > 0
       ? `💸 ${supplier} nu ₹${amount.toLocaleString('en-IN')} payment entry save ho gayi. Balance ₹${balanceAfter.toLocaleString('en-IN')}, agli notification 7 din baad.`
       : `✅ ${supplier} nu ₹${amount.toLocaleString('en-IN')} payment entry save ho gayi. Balance clear.`);
